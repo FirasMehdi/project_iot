@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/iot_network_monitor.html"
+    }
+  ]
+}

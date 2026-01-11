@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distributed IoT Network Monitoring</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: #fff;
+            overflow: hidden;
+        }
+
+        .slides-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        .slide.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #00d4ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: 2.8em;
+            margin-bottom: 30px;
+            color: #00d4ff;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin: 25px 0 15px 0;
+            color: #00ff88;
+        }
+
+        p {
+            font-size: 1.3em;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+        }
+
+        ul {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        li {
+            font-size: 1.4em;
+            padding: 12px 0;
+            padding-left: 40px;
+            position: relative;
+            color: #e0e0e0;
+        }
+
+        li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 30px;
+        }
+
+        .column {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        .architecture-box {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(0, 255, 136, 0.1));
+            padding: 25px;
+            border-radius: 12px;
+            margin: 15px 0;
+            border-left: 4px solid #00d4ff;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        button {
+            background: rgba(0, 212, 255, 0.2);
+            border: 2px solid #00d4ff;
+            color: #fff;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background: rgba(0, 212, 255, 0.4);
+            transform: scale(1.05);
+        }
+
+        .slide-counter {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            font-size: 1.2em;
+            color: #a0a0a0;
+        }
+
+        .highlight {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            color: #0f2027;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px 10px 5px 0;
+            font-size: 0.9em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+        }
+
+        .flow-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .flow-arrow {
+            font-size: 2em;
+            color: #00ff88;
+            margin: 0 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #00d4ff;
+        }
+
+        .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="slides-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <div style="margin-bottom: 30px;">
+                <p style="font-size: 1.4em; color: #00d4ff; margin-bottom: 10px;">ISET RADES</p>
+                <p style="font-size: 1.2em; color: #a0a0a0; margin-bottom: 5px;">Academic year: 2025 - 2026</p>
+                <p style="font-size: 1.2em; color: #a0a0a0;">Realised by: Firas Mehdi & Youssef Saidani</p>
+            </div>
+            <h1>Distributed IoT Network Monitoring System</h1>
+            <p class="subtitle">Edge Computing & Intelligent Network Analysis</p>
+            <div class="architecture-box">
+                <h3>System Overview</h3>
+                <p>A scalable IoT architecture for real-time network monitoring, analysis, and autonomous decision-making using edge computing principles.</p>
+            </div>
+            <div style="margin-top: 40px;">
+                <span class="badge">IoT Gateway Architecture</span>
+                <span class="badge">Edge AI</span>
+                <span class="badge">MQTT Protocol</span>
+                <span class="badge">Real-time Analytics</span>
+            </div>
+        </div>
+
+        <!-- Slide 2: Architecture -->
+        <div class="slide">
+            <h2>System Architecture</h2>
+            <div class="flow-diagram">
+                <div class="flow-item">
+                    <div class="icon">📡</div>
+                    <h3>ESP32/ESP8266</h3>
+                    <p>Distributed IoT Nodes</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-item">
+                    <div class="icon">🔄</div>
+                    <h3>MQTT Protocol</h3>
+                    <p>Data Transport</p>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-item">
+                    <div class="icon">🖥️</div>
+                    <h3>Raspberry Pi</h3>
+                    <p>IoT Gateway</p>
+                </div>
+            </div>
+            <div class="two-column" style="margin-top: 40px;">
+                <div class="column">
+                    <h3>IoT Nodes</h3>
+                    <ul>
+                        <li>Multiple ESP32/ESP8266 devices</li>
+                        <li>Deployed around telecom network boxes</li>
+                        <li>Autonomous data collection</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>Central Gateway</h3>
+                    <ul>
+                        <li>Raspberry Pi as edge processor</li>
+                        <li>Data correlation & analysis</li>
+                        <li>Decision-making engine</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: IoT Client Capabilities -->
+        <div class="slide">
+            <h2>IoT Client Measurements</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="icon">📶</div>
+                    <h3>Signal Strength</h3>
+                    <p>Real-time RSSI monitoring across deployment zones</p>
+                </div>
+                <div class="card">
+                    <div class="icon">⚡</div>
+                    <h3>Latency & Packet Loss</h3>
+                    <p>Network performance metrics with millisecond precision</p>
+                </div>
+                <div class="card">
+                    <div class="icon">🌡️</div>
+                    <h3>Environmental Data</h3>
+                    <p>Temperature and power consumption tracking</p>
+                </div>
+            </div>
+            <div class="architecture-box" style="margin-top: 40px;">
+                <h3>Data Transmission via MQTT</h3>
+                <p><span class="highlight">Lightweight publish-subscribe protocol</span> ensures efficient, real-time data flow from distributed nodes to the central gateway with minimal overhead.</p>
+            </div>
+        </div>
+
+        <!-- Slide 4: Gateway Intelligence -->
+        <div class="slide">
+            <h2>Gateway Logic & Correlation</h2>
+            <div class="two-column">
+                <div class="column">
+                    <h3>Data Correlation</h3>
+                    <ul>
+                        <li>Network quality metrics</li>
+                        <li>Device geolocation mapping</li>
+                        <li>Cross-node pattern analysis</li>
+                        <li>Historical trend detection</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>Autonomous Decisions</h3>
+                    <ul>
+                        <li>Trigger real-time alerts</li>
+                        <li>Adjust network parameters</li>
+                        <li>Activate failover systems</li>
+                        <li>Generate admin notifications</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="architecture-box" style="margin-top: 40px;">
+                <p><span class="highlight">Edge Computing Advantage:</span> Processing at the gateway reduces latency, minimizes cloud dependency, and enables immediate local responses to network conditions.</p>
+            </div>
+        </div>
+
+        <!-- Slide 5: Why This Architecture is Strong -->
+        <div class="slide">
+            <h2>Architecture Strengths</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <h3>✓ Multiple IoT Nodes</h3>
+                    <p>Distributed sensing provides comprehensive coverage and redundancy</p>
+                </div>
+                <div class="card">
+                    <h3>✓ Gateway Architecture</h3>
+                    <p>Centralized intelligence with decentralized data collection</p>
+                </div>
+                <div class="card">
+                    <h3>✓ Real Data Flow</h3>
+                    <p>MQTT protocol ensures reliable, bidirectional communication</p>
+                </div>
+                <div class="card">
+                    <h3>✓ Scalable Design</h3>
+                    <p>Easy to add new nodes without architectural changes</p>
+                </div>
+                <div class="card">
+                    <h3>✓ Academic Standard</h3>
+                    <p>Matches established IoT definitions and best practices</p>
+                </div>
+                <div class="card">
+                    <h3>✓ Production-Ready</h3>
+                    <p>Uses proven hardware and protocols for reliability</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Intelligence Layer -->
+        <div class="slide">
+            <h2>Intelligent Analysis & ML</h2>
+            <div class="two-column">
+                <div class="column">
+                    <h3>Time-Series Analysis</h3>
+                    <ul>
+                        <li>DNS traffic pattern recognition</li>
+                        <li>Temporal anomaly detection</li>
+                        <li>Predictive failure analysis</li>
+                    </ul>
+                    <div class="architecture-box" style="margin-top: 20px;">
+                        <p><span class="highlight">Anomaly Detection:</span> Identifies bot-like behavior and unusual traffic patterns in real-time</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Edge Machine Learning</h3>
+                    <ul>
+                        <li>Lightweight ML on Raspberry Pi</li>
+                        <li>Local decision-making</li>
+                        <li>No cloud latency</li>
+                    </ul>
+                    <div class="architecture-box" style="margin-top: 20px;">
+                        <p><span class="highlight">Autonomous Actions:</span> Switch network parameters and notify admins without human intervention</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Physical Interaction -->
+        <div class="slide">
+            <h2>Physical Integration & Control</h2>
+            <div class="grid-3">
+                <div class="card">
+                    <div class="icon">📺</div>
+                    <h3>OLED Display</h3>
+                    <p>Real-time status visualization and local monitoring interface</p>
+                </div>
+                <div class="card">
+                    <div class="icon">⚙️</div>
+                    <h3>Power Management</h3>
+                    <p>Control device power states and optimize energy consumption</p>
+                </div>
+                <div class="card">
+                    <div class="icon">❄️</div>
+                    <h3>Cooling Control</h3>
+                    <p>Temperature-based automated cooling system activation</p>
+                </div>
+            </div>
+            <div class="architecture-box" style="margin-top: 40px;">
+                <h3>Optional Mobile Notifications</h3>
+                <p>Push alerts for critical events, system status updates, and anomaly detections delivered directly to administrators' mobile devices.</p>
+            </div>
+        </div>
+
+        <!-- Slide 8: Excellence Factors -->
+        <div class="slide">
+            <h2>Why This System Excels</h2>
+            <div class="two-column">
+                <div class="column">
+                    <h3>Technical Excellence</h3>
+                    <ul>
+                        <li><span class="highlight">Edge Computing:</span> Processing at the source reduces latency and bandwidth</li>
+                        <li><span class="highlight">Embedded AI:</span> Machine learning runs on resource-constrained devices</li>
+                        <li><span class="highlight">Scalable Architecture:</span> Grows with deployment needs</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <h3>Practical Impact</h3>
+                    <ul>
+                        <li><span class="highlight">Closed-Loop Control:</span> Autonomous response without human intervention</li>
+                        <li><span class="highlight">Real Security:</span> Active threat detection and mitigation</li>
+                        <li><span class="highlight">Production-Grade:</span> Built with proven, reliable components</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="architecture-box" style="margin-top: 40px;">
+                <p style="font-size: 1.5em; text-align: center;">This system represents a <span class="highlight">complete IoT solution</span> combining distributed sensing, edge intelligence, autonomous control, and real-world security applications.</p>
+            </div>
+        </div>
+
+        <!-- Slide 9: Summary -->
+        <div class="slide">
+            <h2>System Summary</h2>
+            <div class="architecture-box">
+                <h3>Complete IoT Ecosystem</h3>
+                <p>From distributed sensors to intelligent decision-making</p>
+            </div>
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <h3>📡 Distributed</h3>
+                    <p>Multiple ESP32/ESP8266 nodes across network infrastructure</p>
+                </div>
+                <div class="card">
+                    <h3>🧠 Intelligent</h3>
+                    <p>Edge AI, ML, and anomaly detection at the gateway</p>
+                </div>
+                <div class="card">
+                    <h3>🔄 Autonomous</h3>
+                    <p>Self-managing closed-loop control system</p>
+                </div>
+            </div>
+            <div style="margin-top: 50px; text-align: center;">
+                <h3 style="font-size: 2em; color: #00d4ff;">Ready for Deployment</h3>
+                <p style="font-size: 1.3em; margin-top: 20px;">A production-ready IoT architecture that meets academic standards and real-world security requirements.</p>
+            </div>
+        </div>
+
+        <!-- Slide 10: Thank You -->
+        <div class="slide">
+            <div style="text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%;">
+
+                <h1 style="font-size: 5em; margin-bottom: 30px;">Thank You!</h1>
+                <p style="font-size: 2em; color: #00d4ff; margin-bottom: 20px;">Thank you for your attention</p>
+                <div style="margin-top: 60px;">
+                    <p style="font-size: 1.4em; color: #a0a0a0;">Firas Mehdi & Youssef Saidani</p>
+                    <p style="font-size: 1.2em; color: #a0a0a0; margin-top: 10px;">ISET RADES | 2025 - 2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide-counter">
+        <span id="current">1</span> / <span id="total">10</span>
+    </div>
+
+    <div class="controls">
+        <button id="prev">← Previous</button>
+        <button id="next">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        
+        document.getElementById('total').textContent = totalSlides;
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            document.getElementById('current').textContent = currentSlide + 1;
+        }
+
+        document.getElementById('prev').addEventListener('click', () => {
+            showSlide(currentSlide - 1);
+        });
+
+        document.getElementById('next').addEventListener('click', () => {
+            showSlide(currentSlide + 1);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') showSlide(currentSlide - 1);
+            if (e.key === 'ArrowRight') showSlide(currentSlide + 1);
+        });
+    </script>
+</body>
+</html>
